@@ -391,7 +391,6 @@ dv.innerHTML = I.truck + "<span>" + T.freeship + "</span>";
 cart.parentNode.insertBefore(dv, cart.nextSibling);
 }
 var FIXES = [
-[/\b14 (nap(?:ig|on|od|os|ja)?)\b/g, "30 $1"],
 [/\ba Air Max\b/g, "az Air Max"],
 [/visseljük/g, "viseljük"]
 ];
