@@ -47,12 +47,13 @@ if(C.mode==='B'){card.append(el('div','r2-row r2-head','<span class="r2-ql">'+C.
  C.rows.forEach(t=>card.append(el('div','r2-row','<span>'+t+'</span><span class="r2-yes" aria-label="igen, nálunk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>')));}
 else{C.rows.forEach(t=>card.append(el('div','r2-li','<span class="r2-yes" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>'+t.replace('[MEGERŐSÍTENDŐ]','<em class="r2-tbc">megerősítendő</em>')+'</span>')));}
 w.append(card);if(diff)diff.after(cmp);
+// INACTIVE by default (Dávid TG 2218): built only when the switch is on: <html class="kbd-photos-on"> or window.KBD_PHOTOS=true.
+// Switch off = not built at all, so the internal placeholder text never reaches the customer's HTML (main msg 6192, David TG 6442).
+if(window.KBD_PHOTOS===true||document.documentElement.classList.contains('kbd-photos-on')){
 const ph=el('section','r2-ph');const pw=el('div','kbd2-w');ph.append(pw);
 if(D.draftLabels)pw.append(el('span','r2-draft','Opcionális · csak saját fotóval'));pw.append(el('h2','r2-h2',SK?"Skôr, než ti ho pošleme":"Mielőtt elindul hozzád"));
 const g=el('div','r2-ph-g');['Saját fotó: a pár ellenőrzése (címke, cikkszám)','Saját fotó: dobozolás','Saját fotó: csomag átadás'].forEach(t=>g.append(el('div','',t)));pw.append(g);
-pw.append(el('p','','Csak akkor kerül ki, ha Dávid lefotózza. AI-kép ide nem mehet.'));if(cmp.isConnected)cmp.after(ph);
-// INACTIVE by default (Dávid TG 2218): shown only when the switch is on: <html class="kbd-photos-on"> or window.KBD_PHOTOS=true
-if(!(window.KBD_PHOTOS===true||document.documentElement.classList.contains('kbd-photos-on')))ph.hidden=true;
+pw.append(el('p','','Csak akkor kerül ki, ha Dávid lefotózza. AI-kép ide nem mehet.'));if(cmp.isConnected)cmp.after(ph);}
 // 4) size table -> 2-row grid
 const tb=q('.kbd2-size table');if(tb){const hs=[...tb.querySelectorAll('thead th')];const ds=[...tb.querySelectorAll('tbody td')];
  const lg=el('div','r2-sz-legend','<span>'+hs[0].textContent+'</span><span>'+tb.querySelector('tbody th').textContent+'</span>');const gz=el('div','r2-sz');
