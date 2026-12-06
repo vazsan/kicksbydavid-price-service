@@ -1201,7 +1201,8 @@
     try {
       buildBar(); prefillNewsletter();
       if (document.body && document.body.id === "ud_shop_start") {
-        if (R2) { buildContact(); fixClub(); buildRecent(); buildFounder(); buildNewsletter(); buildPay(); fixBlog(); skin(); arrange(); }
+        /* R2: no buildFounder(); the R2 bottom module shows its own Dávid block, the old #kbd-founder was only a hidden duplicate in the HTML (main msg 6192/6194) */
+        if (R2) { buildContact(); fixClub(); buildRecent(); buildNewsletter(); buildPay(); fixBlog(); skin(); arrange(); }
         else { buildTick(); buildHero(); buildUsp(); orderCats(); buildTiles(); buildTabs(); buildReviews(); buildContact(); fixClub(); buildRecent(); buildFounder(); buildShelves(); buildNewsletter(); buildPay(); fixBlog(); skin(); arrange(); syncRating(); } sizeStrip(); fixFooterGap();
       }
     } catch (e) { if (window.console) console.warn("kbd-home", e); }
