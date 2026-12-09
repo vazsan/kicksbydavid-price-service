@@ -25,7 +25,8 @@
     stlT: "Kompletné outfity", grailT: "Grail", grailUrl: "/grail",
     revBasis: function (n) { return "Na základe " + n + " " + skPl(n); }, gBtn: "Hodnotenia na Google", revLang: "sk",
     tiBig: "6b883db76988873e850692b71b0", tiSmall: "f2ddae483a2767044106f3718af", tiles: "tiles-sk.json", prev: "Predchádzajúce", next: "Ďalšie",
-    starsAria: function (n) { return n + "/5"; }, alt: "ASICS Gel-NYC Oyster Grey", aria: "KicksByDavid"
+    starsAria: function (n) { return n + "/5"; }, alt: "ASICS Gel-NYC Oyster Grey", aria: "KicksByDavid",
+    tkb: null   /* ticker pause button labels: waiting for Zara's proofread text + David's OK (Zara msg 6303), until then no button on SK */
   } : {
     base: "/osszes-termek", newUrl: "/ujdonsagok", saleUrl: "/akcios-termekek", tkdur: 26,
     h1: "Felkapott<br>sneakerek", sub: "Gyári cikkszám minden terméklapon", btn: "Mutasd az összeset",
@@ -38,7 +39,8 @@
     stlT: "Összeillő párok", grailT: "Grail", grailUrl: "/grail",
     revBasis: function (n) { return n + " vélemény alapján"; }, gBtn: "Vélemények a Google-on", revLang: "hu",
     tiBig: "3ba033477a0d031a5f060029c5d", tiSmall: "0d3908782f85181dd586d19e174", tiles: "tiles.json", prev: "Előző", next: "Következő",
-    starsAria: function (n) { return n + " csillag az 5-ből"; }, alt: "ASICS Gel-NYC Oyster Grey sneaker utcai kövön", aria: "Kezdőlap"
+    starsAria: function (n) { return n + " csillag az 5-ből"; }, alt: "ASICS Gel-NYC Oyster Grey sneaker utcai kövön", aria: "Kezdőlap",
+    tkb: ["Szöveg megállítása", "Szöveg indítása"]
   };
   var TI_BIG = L.tiBig, TI_SMALL = L.tiSmall;
 
@@ -226,10 +228,10 @@
     var tk = $(".khr-tk", root); if (!tk || tk.getAttribute("data-t")) return; tk.setAttribute("data-t", "1");
     var on = function () { tk.classList.add("khr-tkp"); }, off = function () { tk.classList.remove("khr-tkp"); };
     tk.addEventListener("touchstart", on, { passive: true }); tk.addEventListener("touchend", off, { passive: true }); tk.addEventListener("touchcancel", off, { passive: true });
-    /* WCAG 2.2.2 pause button (main msg 5884), HU only until the SK labels are proofread; reduced motion: hidden by CSS (the ticker stands still) */
-    if (!SK) {
-      var b = mk("button", "khr-tkb", TKB.p); b.type = "button"; b.setAttribute("aria-label", "Szöveg megállítása"); b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () { var st = tk.classList.toggle("khr-tkx"); b.setAttribute("aria-pressed", st ? "true" : "false"); b.setAttribute("aria-label", st ? "Szöveg indítása" : "Szöveg megállítása"); b.innerHTML = st ? TKB.g : TKB.p; });
+    /* WCAG 2.2.2 pause button (main msg 5884; SK: main msg 6300, David TG 6577), on every language that has proofread labels (L.tkb); reduced motion: hidden by CSS (the ticker stands still) */
+    if (L.tkb) {
+      var b = mk("button", "khr-tkb", TKB.p); b.type = "button"; b.setAttribute("aria-label", L.tkb[0]); b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { var st = tk.classList.toggle("khr-tkx"); b.setAttribute("aria-pressed", st ? "true" : "false"); b.setAttribute("aria-label", st ? L.tkb[1] : L.tkb[0]); b.innerHTML = st ? TKB.g : TKB.p; });
       tk.appendChild(b);
     }
   }
@@ -240,7 +242,11 @@
      flipping from the black KBD card (v4 A) to the pink Klarna card (v4 B) once it scrolls into view (CSS 3D, placement.json, -5deg); reduced motion = pink.
      The whole banner links to the sneaker category; the full credit warning + "Hogyan működik?" are real HTML under it. Lazy images, fixed aspect ratio (no CLS).
      The "-tól" price is the cheapest in-stock sneaker on 2026-11-20 (18 130 Ft / 49 EUR, /3 rounded up). Off switch: KLB_ON, ?kbdklb=0 / =1 in one browser. */
-  var SL_MS = 7000;   /* HU slider autoplay floor (main msg 5884) */
+  var SL_MS = 7000;   /* slider autoplay floor, HU+SK (main msg 5884, 6300) */
+  /* SK Christmas deadline as the FIRST ticker item (Nora report 2026-12-09 point 1a, text gate OK; David TG 6577, main msg 6300), only until
+     2026-12-13 23:59:59 Europe/Bratislava (= 2026-12-13 22:59:59 UTC). After that it disappears by itself. No override switch on purpose. */
+  var XMAS_SK = "OBJEDNAJ DO 13. 12. A DORUČÍME PRED VIANOCAMI", XMAS_UNTIL = Date.UTC(2026, 11, 13, 23, 0, 0);
+  function xmasOn() { return SK && Date.now() < XMAS_UNTIL; }
   var KLB_ON = false;
   /* SALE UP (Nora msg 5882, David TG 6111, main msg 5884): HU only, during Black Friday the Akciós rail (+ Grail right under it, David TG 6041)
      goes directly below the ticker; back to the normal order automatically on 2026-12-01 00:00 Europe/Bratislava. Test switch: ?kbdsaleup=0 / =1 in one browser. */
@@ -293,7 +299,7 @@
     var br = "";
     for (var j = 0; j < BRANDS.length; j++) br += '<a data-b="' + BRANDS[j][0] + '" href="' + L.base + '?filter=8208356:' + encodeURIComponent(BRANDS[j][0]) + '"><img src="' + IMG + "brandlogo_" + BRANDS[j][1] + '.webp" alt="' + BRANDS[j][0] + '" loading="lazy" decoding="async"></a>';
     /* KLARNA (kanban 8e29caec, main msg 5246): the installment claim always with the credit warning right next to it (CCD2, min 12px); only while klOn() */
-    var tk = L.ticker.filter(function (x) { return x !== "KLARNA" || klOn(); }).map(function (x) { return x === "RATE" ? '<i class="khr-rate">5,0 ' + L.rate + "</i>" : x; }), t = "";
+    var xm = xmasOn(), tk = (xm ? [XMAS_SK] : []).concat(L.ticker).filter(function (x) { return x !== "KLARNA" || klOn(); }).map(function (x) { return x === "RATE" ? '<i class="khr-rate">5,0 ' + L.rate + "</i>" : x; }), t = "";
     for (var k = 0; k < tk.length; k++) t += tk[k] === "KLARNA" ? '<span class="khr-kl"><b class="khr-klp">Klarna.</b>' + L.kl[0] + '<em>' + L.kl[1] + "</em></span>" : "<span>" + CHECK + tk[k] + "</span>";
     var tkh = ""; for (var c = 0; c < 4; c++) tkh += '<div class="khr-tkh"' + (c ? ' aria-hidden="true"' : "") + ">" + t + "</div>";
     var ph = '<div class="khr-ph" style="width:100%"></div>';
@@ -304,7 +310,7 @@
       + '<img src="' + IMG + 'hero_klassz_mob_780.webp" width="780" height="1040" fetchpriority="high" decoding="async" alt="' + L.alt + '"></picture>'
       + '<div class="khr-ht"><h1>' + L.h1 + '</h1><p>' + L.sub + '</p><span class="khr-btn">' + L.btn + ' ' + ARROW + "</span></div>"
       + '<span class="khr-cap">ASICS GEL-NYC<br>OYSTER GREY</span></a>')
-      + '<div class="khr-w"><div class="khr-tk"><div class="khr-tkin" style="--tkd:' + L.tkdur + 's">' + tkh + "</div></div>"
+      + '<div class="khr-w"><div class="khr-tk"><div class="khr-tkin" style="--tkd:' + (L.tkdur + (xm ? 5 : 0)) + 's">' + tkh + "</div></div>"
       + (SLIDER() ? '<h1 class="khr-sr">' + L.h1.replace(/<br>/g, " ") + "</h1>" : "")
       + (up ? sg : "")
       + '<section class="khr-sec' + (up ? "" : " khr-first") + '" data-k="new" aria-label="' + L.newT + '">' + head(L.newT, L.newUrl) + '<div class="khr-railbox"><div class="khr-rail type--1 list-type--1">' + ph + "</div></div></section>"
@@ -584,9 +590,9 @@
       try { f = window.Flickity && car && window.Flickity.data(car); } catch (e) {}
       if (!f || !f.cells || f.cells.length < 2) { if (++n < 60) return setTimeout(wait, 250); return; }
       if ($(".khr-dots", banner)) return;
-      /* WCAG 2.2.2 (Nora msg 5882, David TG 6111, main msg 5884), HU only: autoplay at least 7 s instead of the admin's 4 s; prefers-reduced-motion = no autoplay.
-         The Unas inline resize handler restarts the player from its own options object, so that one is set too. */
-      if (!SK) try {
+      /* WCAG 2.2.2 (Nora msg 5882, David TG 6111, main msg 5884; SK too since main msg 6300, David TG 6577): autoplay at least 7 s instead of the admin's
+         4-5 s; prefers-reduced-motion = no autoplay. The Unas inline resize handler restarts the player from its own options object, so that one is set too. */
+      try {
         var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, ap = f.options.autoPlay;
         if (rm) { f.options.autoPlay = false; if (f.player) f.player.autoPlay = false; f.stopPlayer(); }
         else if (typeof ap === "number" && ap > 0 && ap < SL_MS) { f.options.autoPlay = SL_MS; if (f.player) f.player.autoPlay = SL_MS; f.stopPlayer(); f.playPlayer(); }   /* Flickity v3: the player reads its own copy */
