@@ -25,8 +25,7 @@
     stlT: "Kompletné outfity", grailT: "Grail", grailUrl: "/grail",
     revBasis: function (n) { return "Na základe " + n + " " + skPl(n); }, gBtn: "Hodnotenia na Google", revLang: "sk",
     tiBig: "6b883db76988873e850692b71b0", tiSmall: "f2ddae483a2767044106f3718af", tiles: "tiles-sk.json", prev: "Predchádzajúce", next: "Ďalšie",
-    starsAria: function (n) { return n + "/5"; }, alt: "ASICS Gel-NYC Oyster Grey", aria: "KicksByDavid",
-    tkb: null   /* ticker pause button labels: waiting for Zara's proofread text + David's OK (Zara msg 6303), until then no button on SK */
+    starsAria: function (n) { return n + "/5"; }, alt: "ASICS Gel-NYC Oyster Grey", aria: "KicksByDavid"
   } : {
     base: "/osszes-termek", newUrl: "/ujdonsagok", saleUrl: "/akcios-termekek", tkdur: 26,
     h1: "Felkapott<br>sneakerek", sub: "Gyári cikkszám minden terméklapon", btn: "Mutasd az összeset",
@@ -39,8 +38,7 @@
     stlT: "Összeillő párok", grailT: "Grail", grailUrl: "/grail",
     revBasis: function (n) { return n + " vélemény alapján"; }, gBtn: "Vélemények a Google-on", revLang: "hu",
     tiBig: "3ba033477a0d031a5f060029c5d", tiSmall: "0d3908782f85181dd586d19e174", tiles: "tiles.json", prev: "Előző", next: "Következő",
-    starsAria: function (n) { return n + " csillag az 5-ből"; }, alt: "ASICS Gel-NYC Oyster Grey sneaker utcai kövön", aria: "Kezdőlap",
-    tkb: ["Szöveg megállítása", "Szöveg indítása"]
+    starsAria: function (n) { return n + " csillag az 5-ből"; }, alt: "ASICS Gel-NYC Oyster Grey sneaker utcai kövön", aria: "Kezdőlap"
   };
   var TI_BIG = L.tiBig, TI_SMALL = L.tiSmall;
 
@@ -103,9 +101,6 @@
     + "#khr .khr-tk:hover .khr-tkin,#khr .khr-tk:active .khr-tkin,#khr .khr-tk:focus-within .khr-tkin,#khr .khr-tk.khr-tkp .khr-tkin{animation-play-state:paused}"
     + "@media (prefers-reduced-motion:reduce){#khr .khr-tkin{animation:none;transform:none}#khr .khr-tkh:not(:first-child){display:none}#khr .khr-tk{padding:0 16px}}"
     + "#khr .khr-tk{position:relative}#khr .khr-tk.khr-tkx .khr-tkin{animation-play-state:paused}"
-    + "#khr .khr-tkb{position:absolute;right:0;top:0;width:44px;height:38px;border:0;padding:0;margin:0;display:grid;place-items:center;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 35%);color:#171717;cursor:pointer;z-index:2}"
-    + "#khr .khr-tkb:focus-visible{outline:2px solid #171717;outline-offset:-3px}"
-    + "@media (prefers-reduced-motion:reduce){#khr .khr-tkb{display:none}}"
     + "#khr .khr-tk span{display:inline-flex;align-items:center;gap:6px}#khr .khr-tk svg{width:14px;height:14px}#khr .khr-tk i{font-style:normal}"
     + "#khr .khr-klb-a{position:relative;display:block;max-width:600px;margin:0 auto;aspect-ratio:1280/1792;border-radius:12px;overflow:hidden;background:#e9e9e9;container-type:inline-size}"
     + "#khr .khr-klb-m{position:absolute;inset:0;display:block}"
@@ -221,19 +216,12 @@
   /* ---------- 1) a váz ---------- */
   function SLIDER() { return /(^|\s)khr-slider(\s|$)/.test(document.documentElement.className); }
   /* előnysáv: érintésre megáll (iOS Safari :active-ot csak touchstart figyelővel ad, ezért a kis figyelő: a sáv animációja csak CSS marad) */
-  var TKB = { p: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>',
-    g: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>' };
   function tickerTouch(root) {
     try { klbStart(root); } catch (e) {}
     var tk = $(".khr-tk", root); if (!tk || tk.getAttribute("data-t")) return; tk.setAttribute("data-t", "1");
     var on = function () { tk.classList.add("khr-tkp"); }, off = function () { tk.classList.remove("khr-tkp"); };
     tk.addEventListener("touchstart", on, { passive: true }); tk.addEventListener("touchend", off, { passive: true }); tk.addEventListener("touchcancel", off, { passive: true });
-    /* WCAG 2.2.2 pause button (main msg 5884; SK: main msg 6300, David TG 6577), on every language that has proofread labels (L.tkb); reduced motion: hidden by CSS (the ticker stands still) */
-    if (L.tkb) {
-      var b = mk("button", "khr-tkb", TKB.p); b.type = "button"; b.setAttribute("aria-label", L.tkb[0]); b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () { var st = tk.classList.toggle("khr-tkx"); b.setAttribute("aria-pressed", st ? "true" : "false"); b.setAttribute("aria-label", st ? L.tkb[1] : L.tkb[0]); b.innerHTML = st ? TKB.g : TKB.p; });
-      tk.appendChild(b);
-    }
+    /* the ticker pause button (main msg 5884) was removed on both languages: David TG 6600, main msg 6322; touch-hold pause above stays */
   }
   /* Klarna switch: off until David's yes (KL_ON); ?kbdklarna=1 / =0 forces it in one browser (the same key as the PDP preview) */
   var KL_ON = true;   /* ON for everyone: David TG 5512 (main msg 5319), 2026-11-20 */
@@ -247,6 +235,10 @@
      2026-12-13 23:59:59 Europe/Bratislava (= 2026-12-13 22:59:59 UTC). After that it disappears by itself. No override switch on purpose. */
   var XMAS_SK = "OBJEDNAJ DO 13. 12. A DORUČÍME PRED VIANOCAMI", XMAS_UNTIL = Date.UTC(2026, 11, 13, 23, 0, 0);
   function xmasOn() { return SK && Date.now() < XMAS_UNTIL; }
+  /* Christmas exchange (Zara 2026-12-09 csere-egyseges, David TG 6600, main msg 6322): the 14-day item becomes "until January 15" up to
+     2026-12-31 23:59:59 Europe/Bratislava (= 22:59:59 UTC), then the permanent item comes back by itself. No override switch. */
+  var XCH_UNTIL = Date.UTC(2026, 11, 31, 23, 0, 0), XCH_TK = { "14 NAPOS MÉRETCSERE": "MÉRETCSERE JANUÁR 15-IG", "VÝMENA VEĽKOSTI DO 14 DNÍ": "VÝMENA VEĽKOSTI DO 15. JANUÁRA" };
+  function xchItem(x) { return Date.now() < XCH_UNTIL && XCH_TK[x] ? XCH_TK[x] : x; }
   var KLB_ON = false;
   /* SALE UP (Nora msg 5882, David TG 6111, main msg 5884): HU only, during Black Friday the Akciós rail (+ Grail right under it, David TG 6041)
      goes directly below the ticker; back to the normal order automatically on 2026-12-01 00:00 Europe/Bratislava. Test switch: ?kbdsaleup=0 / =1 in one browser. */
@@ -299,7 +291,7 @@
     var br = "";
     for (var j = 0; j < BRANDS.length; j++) br += '<a data-b="' + BRANDS[j][0] + '" href="' + L.base + '?filter=8208356:' + encodeURIComponent(BRANDS[j][0]) + '"><img src="' + IMG + "brandlogo_" + BRANDS[j][1] + '.webp" alt="' + BRANDS[j][0] + '" loading="lazy" decoding="async"></a>';
     /* KLARNA (kanban 8e29caec, main msg 5246): the installment claim always with the credit warning right next to it (CCD2, min 12px); only while klOn() */
-    var xm = xmasOn(), tk = (xm ? [XMAS_SK] : []).concat(L.ticker).filter(function (x) { return x !== "KLARNA" || klOn(); }).map(function (x) { return x === "RATE" ? '<i class="khr-rate">5,0 ' + L.rate + "</i>" : x; }), t = "";
+    var xm = xmasOn(), tk = (xm ? [XMAS_SK] : []).concat(L.ticker.map(xchItem)).filter(function (x) { return x !== "KLARNA" || klOn(); }).map(function (x) { return x === "RATE" ? '<i class="khr-rate">5,0 ' + L.rate + "</i>" : x; }), t = "";
     for (var k = 0; k < tk.length; k++) t += tk[k] === "KLARNA" ? '<span class="khr-kl"><b class="khr-klp">Klarna.</b>' + L.kl[0] + '<em>' + L.kl[1] + "</em></span>" : "<span>" + CHECK + tk[k] + "</span>";
     var tkh = ""; for (var c = 0; c < 4; c++) tkh += '<div class="khr-tkh"' + (c ? ' aria-hidden="true"' : "") + ">" + t + "</div>";
     var ph = '<div class="khr-ph" style="width:100%"></div>';
