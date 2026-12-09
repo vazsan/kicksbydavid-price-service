@@ -18,7 +18,7 @@
      Bekapcsolva a régi kezdőlap-felső (hős, előnysáv, kategóriák, csempék, fülek, értékelések, polcok) nem épül; a GYIK, blog, hírlevél, lábléc, alapító-blokk és a nemrég megnézett marad. ---------- */
   var R2_LIVE = false;      /* HU */
   var R2_LIVE_SK = false;   /* SK (Dávid TG 2390: a szlovák szövegek OK; élesítés a HU után) */
-  var R2_COMMIT = "daa7817da049bd0e6cc9910dec224f464e5cc400";
+  var R2_COMMIT = "911187605094e898dc9f3320133729e132089608";
   var R2 = false;
   (function () {
     /* a kapu elsődleges helye a FEJ-tag (kbd-home-head.js: korai CSS + előbetöltés, nincs villanás); az állapotát a <html> khr-on osztálya mutatja. Ha a fej-tag lefutott (window.KBD_R2H_HEAD), a döntés az övé. */
@@ -45,7 +45,8 @@
   var T = SK ? {
     /* 2026-10-30 (David TG 3006, main msg 2834): the bar shows only the autumn sale line; old messages: "Doprava zadarmo nad 120 €", "Platba aj na dobierku", "Výmena a vrátenie zadarmo do 30 dní" */
     /* 2026-11-09 (David TG 4110, main msg 3929): second message = Nov/Dec orders returnable or exchangeable until 15 January */
-    bar: ['Lebo je Black Friday: páry <b class="kbd-bar__hl">až -50&nbsp;%</b>, do vypredania zásob', 'Objednávky z novembra a decembra môžeš <b class="kbd-bar__hl">do 15.&nbsp;januára</b> vrátiť alebo vymeniť za inú veľkosť.'],
+    /* bar (only if the top bar tag 190176 does not run): Christmas exchange line until 2026-12-31 23:59:59 Bratislava, then the permanent one (David TG 6600, main msg 6322) */
+    bar: [Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0) ? 'Veľkosť z objednávok z novembra a decembra môžeš vymeniť <b class="kbd-bar__hl">do 15.&nbsp;januára</b>, spätné zaslanie platíš ty.' : 'Nesedí veľkosť? <b class="kbd-bar__hl">Do 14&nbsp;dní</b> ju vymeníme, platíš len spätné zaslanie.'],
     phone: "+421 910 252 548",
     ey: "Originálne tenisky z európskych skladov",
     h1: "Originálne tenisky za výhodnejšie ceny",
@@ -102,7 +103,8 @@
   } : {
     /* 2026-10-30 (David TG 3006, main msg 2834): the bar shows only the autumn sale line; old messages: "Ingyenes szállítás 46 250 Ft felett", "Utánvéttel is fizethetsz", "30 nap ingyenes csere" */
     /* 2026-11-09 (David TG 4110, main msg 3929): second message = Nov/Dec orders returnable or exchangeable until 15 January */
-    bar: ['Mert Black Friday van: párok <b class="kbd-bar__hl">-50%-ig</b>, a készlet erejéig', 'A novemberi és decemberi rendelések <b class="kbd-bar__hl">január&nbsp;15-ig</b> visszaküldhetők vagy másik méretre cserélhetők.'],
+    /* bar (only if the top bar tag 190176 does not run): Christmas exchange line until 2026-12-31 23:59:59 Bratislava, then the permanent one (David TG 6600, main msg 6322) */
+    bar: [Date.now() < Date.UTC(2026, 11, 31, 23, 0, 0) ? 'A novemberi és decemberi rendelések mérete <b class="kbd-bar__hl">január&nbsp;15-ig</b> cserélhető, a visszaküldést te fizeted.' : 'Nem jó a méret? <b class="kbd-bar__hl">14&nbsp;napon belül</b> kicseréljük, csak a visszaküldést fizeted.'],
     phone: "+36 20 556 4258",
     ey: "Eredeti sneakerek európai raktárakból",
     h1: "Eredeti sneakerek, kedvezőbb áron",
