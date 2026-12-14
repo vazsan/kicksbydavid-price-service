@@ -1623,3 +1623,76 @@
     if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", go); else go();
   });
 })();
+/* ============================================================================
+   Notify me at the sold-out size (David TG 6760, main msg 6505). The Unas stock subscription is ON shop-wide (admin: Termék feliratkozások,
+   baseconfig_product_subscription_stock) and it is per size: Unas renders its button (#subscribe_to_stock, onclick subscribe_to_product(<size sku>,
+   ..., "stock_modify", ...)) only on a size page whose own size is sold out, at the bottom of the page under every info block. Here the SAME native
+   button (its onclick, its Unas text "Értesíts, ha lesz" / SK stock_text) moves right under the size grid, with one line made of the page's own
+   Unas "Nincs raktáron" text and the size ("Nincs raktáron: EU 40"). The wrong accessible name (the theme puts the newsletter text
+   "Kérem a 10% kedvezményt!" in aria-label) is replaced by the button text + size. Works with the sold-out landing state above (kbd-nosize-oos):
+   that one hides the cart's no-stock note and asks for a free size; this block adds the subscription under the grid. A product with no free size:
+   the same block, and the cart's duplicate "Nincs raktáron" note is hidden. No native button (switch off, size in stock): nothing happens.
+   Off switch: NTF_ON = false; ?kbdntf=0 / =1 forces it in one browser (localStorage "kbdntf").
+   ============================================================================ */
+(function () {
+  "use strict";
+  var d = document, h = d.documentElement, w = window;
+  if (!h.classList.contains("kbd-pdp") || w.__kbdNtf) return;
+  w.__kbdNtf = true;
+  var NTF_ON = true, on = NTF_ON;
+  try { var qn = location.search.match(/[?&]kbdntf=([01])(?:&|$)/); if (qn) w.localStorage.setItem("kbdntf", qn[1]); var fn = w.localStorage.getItem("kbdntf"); on = fn === "1" || (fn !== "0" && NTF_ON); } catch (e) {}
+  if (!on) return;
+  var css = d.createElement("style"); css.id = "kbd-ntf-css";
+  var N = "html.kbd-pdp body:not(#d1):not(#d2):not(#d3):not(#d4) ";
+  css.textContent = [
+    N + "#kbd-ntf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 2px;padding:12px 0 0;border-top:1px solid var(--line,#D8D2C8)}",
+    N + "#kbd-ntf .kbd-ntf__t{flex:1 1 160px;font-size:14px;line-height:1.35;color:var(--ink,#171717)}",
+    N + "#kbd-ntf .kbd-ntf__t b{font-weight:800}",
+    N + "#kbd-ntf .artdet__subscribe-btn{flex:0 0 auto;margin:0!important;min-height:44px;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px}",
+    N + "#kbd-ntf .artdet__subscribe-btn svg{width:16px;height:16px}",
+    "@media (max-width:420px){" + N + "#kbd-ntf .artdet__subscribe-btn{flex:1 1 100%;justify-content:center}}",
+    "html.kbd-ntf-on #artdet__cart .artdet__cart-no-stock-col{display:none!important}",
+    ".artdet__subscribe-btn-wrap.kbd-ntf-moved{display:none!important}"
+  ].join("\n");
+  function txt(e) { return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; }
+  function place() {
+    var have = d.getElementById("kbd-ntf"), g0 = d.getElementById("artdet__type");
+    if (have) { if (g0 && g0.nextSibling !== have) g0.parentNode.insertBefore(have, g0.nextSibling); return true; }   /* the r2 layer moves the grid into .r2-step: follow it */
+    var btn = d.getElementById("subscribe_to_stock"), grid = d.getElementById("artdet__type");
+    if (!btn) return true;   /* no Unas button: switch off or the size is in stock */
+    if (!grid || !grid.parentNode) return false;
+    var act = d.querySelector("#artdet__type .product-type__value.is-active .product-type__value-link") || d.querySelector("#artdet__type .product-type__value.is-active");
+    var size = txt(act).replace(/^EU\s*/i, ""), note = txt(d.querySelector("#artdet__cart .artdet__cart-no-stock span")) || txt(d.querySelector("#artdet__cart .artdet__cart-no-stock"));
+    if (!note) return false;
+    var box = d.createElement("div"); box.id = "kbd-ntf";
+    var t = d.createElement("div"); t.className = "kbd-ntf__t";
+    var bn = d.createElement("b"); bn.appendChild(d.createTextNode(note + (size ? ":" : ""))); t.appendChild(bn);
+    if (size) t.appendChild(d.createTextNode(" EU " + size));
+    var wrap = btn.parentNode;
+    box.appendChild(t); box.appendChild(btn);
+    if (wrap && wrap.classList && wrap.classList.contains("artdet__subscribe-btn-wrap") && !wrap.children.length) wrap.classList.add("kbd-ntf-moved");   /* only whitespace left: :empty does not match */
+    btn.setAttribute("aria-label", txt(btn) + (size ? " (EU " + size + ")" : ""));
+    if (!d.getElementById("kbd-ntf-css")) (d.head || h).appendChild(css);
+    grid.parentNode.insertBefore(box, grid.nextSibling);
+    h.classList.add("kbd-ntf-on");
+    return true;
+  }
+  /* the Unas overlay (#overlay_product_subscription, loaded by AJAX on the click) also takes the newsletter text for its submit button
+     (HU "Kérem a 10% kedvezményt!", SK "Prihlásiť sa na odber"): a stock alert must not promise a discount. The submit gets the notify
+     button's own Unas text instead ("Értesíts, ha lesz" / "Upozornenie na dostupnosť"); nothing else in the overlay changes. */
+  d.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#subscribe_to_stock") : null;
+    if (!b) return;
+    var lbl = txt(b), k = 0, iv = setInterval(function () {
+      var o = d.getElementById("overlay_product_subscription");
+      if (o) Array.prototype.forEach.call(o.querySelectorAll("button"), function (s) {   /* type comes from the default, not an attribute */
+        if (s.type === "submit" && txt(s) && txt(s) !== lbl) { s.textContent = lbl; s.setAttribute("aria-label", lbl); }
+      });
+      if (++k >= 40) clearInterval(iv);
+    }, 150);
+  }, true);
+  /* place after the r2 layer is ready (html.kbd-ready, max 6 s), then keep the block next to the grid for 10 s */
+  var n = 0, go = function () { if ((!h.classList.contains("kbd-ready") && ++n < 40) || !place()) { if (n < 60) { n++; setTimeout(go, 150); } return; }
+    var k = 0, iv = setInterval(function () { place(); if (++k >= 40) clearInterval(iv); }, 250); };
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", go); else go();
+})();
