@@ -123,7 +123,7 @@
         s1: "Spôsoby dopravy", ship: [["DPD Pickup / AlzaBox", "4 €"], ["DPD kuriér na adresu", "5 €"]],
         s2: "Platba", pay: [["Platba kartou (Visa, Mastercard)", "0 €"], ["Dobierka", "+3 €", "len kuriérom DPD domov"]],
         warn: "Na výdajné miesto a do boxu posielame len s platbou online, kartou alebo cez Klarnu.",
-        foot: ["↺ Výmena veľkosti do 14 dní, novú posielame my.", "☎ Máte otázku? %PHONE%"],
+        foot: ["↺ Výmena veľkosti do 14 dní, novú posielame my.", "☎ Máš otázku? %PHONE%"],
         checks: null, cards: null   /* az SK pipás sor és kártyák a meglévő SK szövegekből készülnek (nincs új SK szöveg), lásd skShip() */
       }
     }
